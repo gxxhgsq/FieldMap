@@ -8,8 +8,8 @@ It ranks people with one transparent score, links every claim to a public
 source (OpenAlex, DOI, PubMed, NIH RePORTER), and uses an LLM only for wording
 tasks whose output the page can check.
 
-- **Live app:** `https://gxxhgsq.github.io/fieldmap/`
-- **Project report:** `https://gxxhgsq.github.io/fieldmap/showcase.html`
+- **Live app:** `https://gxxhgsq.github.io/FieldMap/`
+- **Project report:** `https://gxxhgsq.github.io/FieldMap/showcase.html`
 - **Slides:** [`dist/FieldMap_final_presentation.pptx`](dist/FieldMap_final_presentation.pptx)
 
 Course final project, Introduction to AI Applications, December 2026.
