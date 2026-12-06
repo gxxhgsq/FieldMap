@@ -57,18 +57,26 @@ def baseline(t):
     cache = RES / f'baseline_{t["id"]}.json'
     if cache.exists():
         return json.loads(cache.read_text(encoding='utf-8'))
-    d = http_json('https://openrouter.ai/api/v1/chat/completions',
-                  {'model': MODEL, 'max_tokens': 4000, 'messages': [{'role': 'user', 'content': PROMPT.format(topic=t['topic'])}]},
-                  {'Authorization': 'Bearer ' + KEYS['openrouter'], 'X-Title': 'FieldMap eval'}, timeout=180)
-    text = d['choices'][0]['message']['content']
-    people = json.loads(text[text.index('{'):text.rindex('}') + 1])['researchers']
+    for attempt in range(2):  # a reply is occasionally not valid JSON; ask once more
+        d = http_json('https://openrouter.ai/api/v1/chat/completions',
+                      {'model': MODEL, 'max_tokens': 4000, 'messages': [{'role': 'user', 'content': PROMPT.format(topic=t['topic'])}]},
+                      {'Authorization': 'Bearer ' + KEYS['openrouter'], 'X-Title': 'FieldMap eval'}, timeout=180)
+        text = d['choices'][0]['message']['content']
+        try:
+            people = json.loads(text[text.index('{'):text.rindex('}') + 1])['researchers']
+            break
+        except ValueError:
+            (RES / f'baseline_{t["id"]}.invalid_{attempt}.txt').write_text(text, encoding='utf-8')
+            if attempt:
+                raise
     out = {'model': d.get('model', MODEL), 'date': str(date.today()), 'prompt': PROMPT.format(topic=t['topic']), 'researchers': people}
     cache.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding='utf-8')
     return out
 
 
 def norm(s):
-    s = unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
+    s = re.sub(r'[‐-―\-]', ' ', s or '')  # all hyphen variants: Gomez-Lopez == Gomez‐Lopez
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9 ]+', ' ', s).split()
 
 
@@ -94,8 +102,11 @@ def check_source(url, name):
         with urllib.request.urlopen(req, timeout=12) as r:
             page = ' '.join(norm(r.read(600_000).decode('utf-8', 'ignore')))
         return 'ok' if norm(name)[-1] in page else 'no-mention'
+    except urllib.error.HTTPError as e:
+        # 401/403/429: the site refuses automated requests (the page may well exist); others: dead link
+        return 'blocked' if e.code in (401, 403, 429) else f'http-{e.code}'
     except Exception:
-        return 'broken'
+        return 'unreachable'  # DNS failure, timeout or TLS error
 
 
 def verify(person, query):
@@ -136,6 +147,8 @@ def main():
             'exists_at_stated_institution': pct(sum(r['institution_ok'] for r in rows), n),
             'published_on_topic_5y': pct(sum(r['topic_papers_5y'] > 0 for r in rows), n),
             'source_loads_and_mentions': pct(sum(r['source'] == 'ok' for r in rows), n),
+            'source_blocked': pct(sum(r['source'] == 'blocked' for r in rows), n),
+            'source_dead_or_unreachable': pct(sum(r['source'].startswith('http-') or r['source'] == 'unreachable' for r in rows), n),
             'baseline_median_h': statistics.median([r['h_index'] for r in rows if r['h_index'] is not None] or [0]),
             'fieldmap_median_h': statistics.median([c['hIndex'] for c in f['top'] if c['hIndex'] is not None] or [0]),
             'overlap_with_fieldmap_top10': sum(r['openalex_id'] in fm_ids for r in rows),
@@ -143,9 +156,11 @@ def main():
         }
         summary['topics'][t['id']] = s
         print(t['id'], s)
-    keys = ['exists', 'exists_at_stated_institution', 'published_on_topic_5y', 'source_loads_and_mentions']
+    keys = ['exists', 'exists_at_stated_institution', 'published_on_topic_5y', 'source_loads_and_mentions',
+            'source_blocked', 'source_dead_or_unreachable']
     summary['overall'] = {k: round(statistics.mean(v[k] for v in summary['topics'].values())) for k in keys}
     summary['overall']['baseline_median_h'] = statistics.median(v['baseline_median_h'] for v in summary['topics'].values())
+    summary['overall']['overlap_with_fieldmap_top10'] = sum(v['overlap_with_fieldmap_top10'] for v in summary['topics'].values())
     summary['overall']['fieldmap_median_h'] = statistics.median(v['fieldmap_median_h'] for v in summary['topics'].values())
     (RES / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
     print('overall', summary['overall'])

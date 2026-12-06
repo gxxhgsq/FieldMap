@@ -1,0 +1,69 @@
+{
+ "date": "2026-12-06",
+ "model": "anthropic/claude-sonnet-5.5",
+ "topics": {
+  "gut-immune": {
+   "baseline_n": 10,
+   "exists": 100,
+   "exists_at_stated_institution": 100,
+   "published_on_topic_5y": 70,
+   "source_loads_and_mentions": 90,
+   "source_blocked": 0,
+   "source_dead_or_unreachable": 10,
+   "baseline_median_h": 49.5,
+   "fieldmap_median_h": 35.5,
+   "overlap_with_fieldmap_top10": 0,
+   "fieldmap_total_hits": 281
+  },
+  "maternal-fetal": {
+   "baseline_n": 10,
+   "exists": 100,
+   "exists_at_stated_institution": 100,
+   "published_on_topic_5y": 100,
+   "source_loads_and_mentions": 100,
+   "source_blocked": 0,
+   "source_dead_or_unreachable": 0,
+   "baseline_median_h": 59.5,
+   "fieldmap_median_h": 36.0,
+   "overlap_with_fieldmap_top10": 2,
+   "fieldmap_total_hits": 2425
+  },
+  "plant-immunity": {
+   "baseline_n": 10,
+   "exists": 100,
+   "exists_at_stated_institution": 100,
+   "published_on_topic_5y": 80,
+   "source_loads_and_mentions": 50,
+   "source_blocked": 20,
+   "source_dead_or_unreachable": 30,
+   "baseline_median_h": 78.0,
+   "fieldmap_median_h": 48.0,
+   "overlap_with_fieldmap_top10": 0,
+   "fieldmap_total_hits": 230
+  },
+  "base-editing": {
+   "baseline_n": 10,
+   "exists": 100,
+   "exists_at_stated_institution": 100,
+   "published_on_topic_5y": 100,
+   "source_loads_and_mentions": 70,
+   "source_blocked": 10,
+   "source_dead_or_unreachable": 10,
+   "baseline_median_h": 53.5,
+   "fieldmap_median_h": 38.5,
+   "overlap_with_fieldmap_top10": 4,
+   "fieldmap_total_hits": 901
+  }
+ },
+ "overall": {
+  "exists": 100,
+  "exists_at_stated_institution": 100,
+  "published_on_topic_5y": 88,
+  "source_loads_and_mentions": 78,
+  "source_blocked": 8,
+  "source_dead_or_unreachable": 12,
+  "baseline_median_h": 56.5,
+  "overlap_with_fieldmap_top10": 6,
+  "fieldmap_median_h": 37.25
+ }
+}

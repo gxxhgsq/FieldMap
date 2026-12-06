@@ -1,2 +1,5 @@
 eval/.keys.json
 __pycache__/
+# Raw chatbot replies contain unverified AI-written claims about named researchers: kept local only
+eval/results/baseline_*
+eval/results/verified_*

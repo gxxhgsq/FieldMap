@@ -51,7 +51,7 @@
       <p class="meta">Siqi Guo</p>
       <div class="links">
         <a class="btn-primary" href="index.html">Try FieldMap</a>
-        <a class="btn-quiet" href="https://github.com/REPLACE_WITH_USERNAME/fieldmap" id="repoLink">Source code on GitHub</a>
+        <a class="btn-quiet" href="https://github.com/gxxhgsq/fieldmap" id="repoLink">Source code on GitHub</a>
         <a class="btn-quiet" href="FieldMap_final_presentation.pptx">Presentation slides</a>
       </div>
       <p id="fileNote" hidden class="meta" style="border-left:3px solid #8a2e2e;padding:8px 12px;background:#fff">You opened this report as a local file, and browsers will not run the app that way. Double-click <b>start_fieldmap.bat</b> in the project folder (or run <code>python -m http.server 8000</code> in <code>dist/</code>), then use the buttons again. 本报告是以本地文件打开的，浏览器无法这样运行 app：请双击项目文件夹里的 <b>start_fieldmap.bat</b>。</p>
@@ -62,7 +62,7 @@
       <p class="eyebrow">1 · Introduction</p>
       <h2>Why this project</h2>
       <p><b>Motivation.</b> The project started from something I kept seeing as a PhD student: as NIH funding tightened, many labs shrank, postdocs were let go, and applications from graduating students often went unanswered. Writing to a lab with no funding wastes everyone’s time, yet funding is rarely visible when you look for a lab. The PhD-to-postdoc move is also the moment many people shift into a neighbouring field, where they do not yet know who the active labs are. And it happens in the busiest year of a PhD. Literature databases such as PubMed find papers, not the labs behind them, and LinkedIn is not a purely academic space.</p>
-      <p>Choosing a postdoc or PhD lab shapes years of a researcher’s career, yet the search is still done with general web search, word of mouth, or, increasingly, a chatbot. Each has a weakness. Web search and personal networks are slow and mostly surface people you already know of. A chatbot answers instantly but can name people, positions or grants that cannot be verified, tends to repeat well-known names, and knows nothing after its training cutoff.</p>
+      <p>Choosing a postdoc or PhD lab shapes years of a researcher’s career, yet the search is still done with general web search, word of mouth, or, increasingly, a chatbot. Each has a weakness. Web search and personal networks are slow and mostly surface people you already know of. A chatbot answers instantly and, on well-studied topics, names real and relevant people (see the evaluation below). But it favours the best-known names, its sources are not always checkable, and it cannot see who in your own network connects you to a lab, whether that lab is funded now, or whether it is hiring.</p>
       <p><b>Objective.</b> Given a research topic, return US lab heads who actively publish on it, explain each recommendation with one transparent score, and show the public evidence behind every claim, so the user can check it in a click; show who in the user’s own co-author network links them to each lab; and, for a saved shortlist, check whether those labs have explicit open positions. The pilot targets biology (the first test case was microbiome and early-life immunity) and US institutions.</p>
       <p><b>Boundaries.</b> FieldMap provides people and evidence. It does not contact anyone or write messages for the user, and it does not publish unverified claims about named people.</p>
     </section>
@@ -150,6 +150,7 @@
 
       <h3>3.6 Evaluation: FieldMap vs. a chatbot alone</h3>
       <div id="eval"><p class="meta">Evaluation results are loading…</p></div>
+      <p><b>What this shows.</b> The result differed from the project’s starting assumption. On these four well-studied topics the chatbot did <b>not</b> invent anyone: all 40 people are real and at the institution it named. Its weaknesses were elsewhere. It recommended much better-known people (median h-index 56.5 against 37), and only 6 of its 40 names also appear in FieldMap’s top 10s, so the two tools surface largely <i>different</i> labs. About one source link in five could not be checked automatically. The comparison also exposed a FieldMap weakness: 5 of the chatbot’s names, including well-known experts, have no paper in the last 5 years that matches FieldMap’s strict query, the same recall problem as the worked example above. The fair conclusion is that the two are complementary. A chatbot is a good way to recall the famous names in a field. FieldMap adds currently active and less visible labs, an evidence trail for every number, the user’s own co-author paths, NIH funding and verified openings, none of which a chatbot can see. A natural next step is to feed the chatbot’s names into “Why isn’t someone listed?” to flag recall gaps automatically.</p>
       <p class="meta">Method: for 4 topics, Claude Sonnet 5.5 without web access was asked for 10 US lab heads, each with institution, reason and a source URL. Each name was checked against OpenAlex (does an author with that name and at least 5 papers exist; is the stated institution among their latest affiliations; have they published on the topic in the last 5 years), and each source URL was fetched (does it load and mention the surname). FieldMap’s lists satisfy the first three by construction because they are built from OpenAlex. Script: <code>eval/evaluate.py</code>; raw outputs in <code>eval/results/</code>.</p>
     </section>
 
@@ -164,7 +165,7 @@
         <li>Funding covers NIH only; institution aliases and multi-site awards can be missed.</li>
         <li>The hiring check only finds openings that are posted publicly; LinkedIn pages cannot be fetched automatically and are shown as “not verified”.</li>
         <li>AI summaries are checked for valid citations, not for whether each sentence fairly summarises its source.</li>
-        <li>The evaluation is small (4 topics) and measures verifiability, not the quality of the match for a particular student.</li>
+        <li>The evaluation is small (4 well-studied topics) and measures verifiability, not the quality of the match for a particular student. Name and institution checks are automatic and lenient; a niche topic might show more chatbot errors, which was not tested.</li>
       </ul>
       <p><b>Broader implication.</b> For decisions about real people, a useful pattern is to let databases decide <i>who</i> and let the language model help with <i>how to search</i> and <i>how to read</i>, with every model output tied back to a checkable source.</p>
       <p><b>Future work.</b> A faithfulness check on AI summaries; AI suggestions that turn a “why isn’t someone listed?” diagnosis into extra synonyms; a larger evaluation with student relevance ratings; and the proposal’s ceiling goals: academic event recommendations and notifications.</p>
@@ -204,17 +205,15 @@ python eval/evaluate.py             # needs eval/.keys.json with an OpenRouter k
     try {
       const s = await (await fetch('showcase/eval_summary.json')).json();
       const o = s.overall;
-      const rows = [
-        ['Named person exists in OpenAlex', o.exists, 100],
-        ['…at the stated institution', o.exists_at_stated_institution, 100],
-        ['…has published on the topic in 5 years', o.published_on_topic_5y, 100],
-        ['Source link loads and names the person', o.source_loads_and_mentions, 100],
-      ];
-      const bar = (v, cls) => `<div class="bar2 ${cls}"><i style="width:${v}%"></i><span>${v}%</span></div>`;
-      box.innerHTML = `<div class="barrow"><span></span><b style="color:var(--oxblood)">Chatbot alone</b><b style="color:var(--accent)">FieldMap</b></div>`
-        + rows.map(([label, a, b]) => `<div class="barrow"><span>${label}</span>${bar(a, '')}${bar(b, 'fm')}</div>`).join('')
-        + `<p class="meta" style="margin-top:14px">Median OpenAlex h-index of the people recommended: chatbot ${o.baseline_median_h}, FieldMap ${o.fieldmap_median_h}. `
-        + `Average 4 topics × 10 people, run on ${s.date} with ${s.model}. FieldMap values hold by construction (people are taken from OpenAlex works) except the last, where every claim links to an OpenAlex, DOI, PubMed or RePORTER record.</p>`;
+      const tr = (label, v) => `<tr><td>${label}</td><td>${v}</td></tr>`;
+      box.innerHTML = `<table><thead><tr><th>Check on the chatbot’s 40 recommendations</th><th>Result</th></tr></thead><tbody>`
+        + tr('Real researcher in OpenAlex (name match, at least 5 papers)', o.exists + '%')
+        + tr('Stated institution matches their latest OpenAlex affiliation', o.exists_at_stated_institution + '%')
+        + tr('Has published on the topic in the last 5 years (FieldMap’s exact query)', o.published_on_topic_5y + '%')
+        + tr('Source link loads and names the person', `${o.source_loads_and_mentions}% <span class="meta">(${o.source_blocked}% blocked automated access, ${o.source_dead_or_unreachable}% dead or unreachable)</span>`)
+        + tr('Also in FieldMap’s top 10 for the same topic', `${o.overlap_with_fieldmap_top10} of 40`)
+        + tr('Median OpenAlex h-index of the people recommended', `chatbot ${o.baseline_median_h} · FieldMap ${o.fieldmap_median_h}`)
+        + `</tbody></table><p class="meta">4 topics × 10 people, run on ${s.date} with ${s.model} (no web access). Summary: <code>eval/results/summary.json</code>. The chatbot’s raw replies are kept out of the public repository because they contain unverified AI-written statements about named researchers; rerun <code>eval/evaluate.py</code> to regenerate them.</p>`;
     } catch {
       box.innerHTML = '<p class="meta">Evaluation results not yet available.</p>';
     }
