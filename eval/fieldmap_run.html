@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FieldMap evaluation runner</title>
+<!-- Runs the real FieldMap search for each topic in topics.json and prints the top 10 as JSON.
+     Serve the prototype folder (not dist/) so this page can import ../dist/js/:
+       python -m http.server 8001   (inside prototype/)
+     then open http://127.0.0.1:8001/eval/fieldmap_run.html or use headless Chrome --dump-dom.
+     NIH funding is not looked up here (the relay only allows the app's origin), so scores use
+     the topic and recent-activity signals only. -->
+<pre id="out">running…</pre>
+<script type="module">
+import { search } from '../dist/js/search.js';
+import { rank, DEFAULT_WEIGHTS } from '../dist/js/scoring.js';
+const only = new URLSearchParams(location.search).get('only'); // optional: run one topic id
+const topics = (await (await fetch('topics.json')).json()).filter(t => !only || t.id === only);
+const out = {};
+for (const t of topics) {
+  try {
+    const r = await search({ groups: t.groups, exclude: t.exclude });
+    out[t.id] = { query: r.query, totalHits: r.totalHits, worksAnalysed: r.worksCount,
+      top: rank(r.cands, DEFAULT_WEIGHTS).slice(0, 10).map(c => ({
+        id: c.id, name: c.name, institution: c.institution, score: c.total.score, hIndex: c.hIndex,
+        matchedPapers: c.works.length, focus: c.focus, orcid: c.orcid })) };
+  } catch (e) {
+    out[t.id] = { error: e.message };
+  }
+  await new Promise(r => setTimeout(r, 8000)); // stay under OpenAlex's burst limit
+}
+document.querySelector('#out').textContent = JSON.stringify(out, null, 1);
+</script>

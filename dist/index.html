@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FieldMap · Find US research labs by topic</title>
+  <meta name="description" content="Find US life-science lab heads by research topic, with one transparent score and traceable public evidence.">
+  <link rel="stylesheet" href="styles.css?v=20261210">
+</head>
+<body id="top">
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#top"><span class="brand-mark">FieldMap</span><span class="brand-tag" data-i18n="brand.tag"></span></a>
+      <nav>
+        <a href="#searchForm" data-i18n="nav.search"></a>
+        <a href="#savedSection"><span data-i18n="nav.saved"></span> <span id="savedCount" class="count">0</span></a>
+        <a href="#method" data-i18n="nav.method"></a>
+        <a href="showcase.html" data-i18n="nav.about"></a>
+        <span class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en">EN</button><button type="button" data-lang="zh">中文</button>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <div id="fileNotice" hidden style="max-width:880px;margin:24px auto;padding:16px 20px;border-left:3px solid #8a2e2e;background:#fff;font:15px/1.6 'Segoe UI',sans-serif">
+    <strong>FieldMap cannot run from a local file.</strong> Browsers block JavaScript modules on <code>file://</code> pages, so the app looks empty.
+    Open the online version on GitHub Pages, or serve this folder: run <code>python -m http.server 8000</code> inside <code>dist/</code> and visit
+    <a href="http://127.0.0.1:8000/index.html">http://127.0.0.1:8000/index.html</a>.<br>
+    FieldMap 无法直接以本地文件打开：浏览器会阻止 <code>file://</code> 页面加载脚本。请使用在线版本，或在 <code>dist/</code> 中运行 <code>python -m http.server 8000</code> 后访问上面的地址。
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').hidden = false;</script>
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow" data-i18n="hero.eyebrow"></p>
+      <h1 data-i18n="hero.title"></h1>
+      <p class="lede" data-i18n="hero.lede"></p>
+    </section>
+
+    <form id="searchForm" class="panel">
+      <div class="ai-box">
+        <div class="ai-head"><span class="ai-title" data-i18n="ai.title"></span><span class="badge" data-i18n="ai.badge"></span></div>
+        <textarea id="aiDesc" rows="2" maxlength="2000" data-i18n-ph="ai.ph"></textarea>
+        <div class="ai-actions">
+          <button type="button" id="aiDescribe" class="btn-quiet" data-i18n="ai.describe"></button>
+          <label class="btn-quiet file-btn"><span data-i18n="ai.cv"></span><input type="file" id="aiCV" accept=".pdf,.txt,application/pdf,text/plain" hidden></label>
+          <button type="button" id="aiExpand" class="btn-quiet" data-i18n="ai.expand"></button>
+        </div>
+        <p class="fine" data-i18n="ai.note"></p>
+        <p id="aiStatus" class="status" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <p class="hint" data-i18n-html="form.hint_html"></p>
+      <div class="query-builder">
+        <div class="qrow"><label for="c1"><b data-i18n="form.c1"></b> <small data-i18n="form.required"></small></label>
+          <input id="c1" required maxlength="300" placeholder="gut microbiota, gut microbiome, intestinal microbiota"></div>
+        <div class="op">AND</div>
+        <div class="qrow"><label for="c2"><b data-i18n="form.c2"></b> <small data-i18n="form.optional"></small></label>
+          <input id="c2" maxlength="300" placeholder="immune, immunity, T cell, IgA"></div>
+        <div class="op">AND</div>
+        <div class="qrow"><label for="c3"><b data-i18n="form.c3"></b> <small data-i18n="form.optional"></small></label>
+          <input id="c3" maxlength="300" placeholder="early life, neonatal, infant"></div>
+        <div class="op not">NOT</div>
+        <div class="qrow"><label for="cx"><b data-i18n="form.cx"></b> <small data-i18n="form.optional"></small></label>
+          <input id="cx" maxlength="300" placeholder="obesity, diabetes, metabolic syndrome"></div>
+      </div>
+      <p class="examples"><span data-i18n="form.examples"></span>
+        <button type="button" class="chip" data-i18n="ex.1" data-c1="gut microbiota, gut microbiome, intestinal microbiota, commensal bacteria" data-c2="immune, immunity, T cell, IgA" data-c3="early life, neonatal, infant, immune development" data-cx="obesity, diabetes, metabolic syndrome"></button>
+        <button type="button" class="chip" data-i18n="ex.2" data-c1="plant immunity, plant immune, pattern-triggered immunity" data-c2="effector, effectors" data-c3="" data-cx=""></button>
+        <button type="button" class="chip" data-i18n="ex.3" data-c1="bile acid, bile acids" data-c2="intestinal inflammation, colitis, inflammatory bowel disease" data-c3="" data-cx=""></button>
+      </p>
+
+      <div class="submit-row">
+        <div class="orcid-field">
+          <label for="orcid" data-i18n="form.orcid"></label>
+          <input id="orcid" maxlength="60" placeholder="0000-0002-1825-0097">
+          <p class="fine" data-i18n="form.orcidHint"></p>
+        </div>
+        <button id="go" type="submit" class="btn-primary" data-i18n="form.go"></button>
+      </div>
+
+      <details>
+        <summary data-i18n="form.advanced"></summary>
+        <div id="weights" class="weights"></div>
+        <button type="button" id="resetWeights" class="btn-quiet" data-i18n="form.reset"></button>
+        <label for="apiKey" data-i18n="form.apiKey"></label>
+        <input id="apiKey" maxlength="80" data-i18n-ph="form.apiKeyPh" autocomplete="off">
+        <p class="fine" data-i18n-html="form.apiKeyNote_html"></p>
+      </details>
+      <p id="status" class="status" role="status" aria-live="polite" data-i18n="status.idle"></p>
+    </form>
+
+    <section id="resultsSection" hidden>
+      <p class="eyebrow" data-i18n="results.eyebrow"></p>
+      <h2 data-i18n="results.title"></h2>
+      <p id="summary" class="meta"></p>
+      <p id="queryShown" class="query-shown"></p>
+      <ol id="results" class="results"></ol>
+    </section>
+
+    <section id="whySection" class="why" hidden>
+      <p class="eyebrow" data-i18n="why.eyebrow"></p>
+      <h2 data-i18n="why.title"></h2>
+      <p class="meta" data-i18n="why.lede"></p>
+      <form id="whyForm" class="why-form">
+        <input id="whyInput" maxlength="80" data-i18n-ph="why.ph">
+        <button type="submit" id="whyGo" class="btn-primary" data-i18n="why.go"></button>
+      </form>
+      <div id="whyOut" class="why-out" aria-live="polite"></div>
+    </section>
+
+    <section id="savedSection">
+      <p class="eyebrow" data-i18n="saved.eyebrow"></p>
+      <h2 data-i18n="saved.title"></h2>
+      <ul id="saved" class="saved"></ul>
+    </section>
+
+    <section id="method" class="method">
+      <p class="eyebrow" data-i18n="method.eyebrow"></p>
+      <h2 data-i18n="method.title"></h2>
+      <table><thead><tr id="methodHead"></tr></thead><tbody id="methodRows"></tbody></table>
+      <p data-i18n="method.total"></p>
+      <h3 data-i18n="method.limits"></h3>
+      <ul id="limits" class="limits"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p data-i18n-html="footer.data_html"></p>
+      <p>Drafted with assistance from Codex (OpenAI) and revised with assistance from Claude (Anthropic), based on the direction of Siqi Guo.</p>
+    </div>
+  </footer>
+
+  <dialog id="detail"><button class="close" data-i18n-aria="close">×</button><div id="dialogBody"></div></dialog>
+  <script type="module" src="js/ui.js?v=20261210"></script>
+</body>
+</html>

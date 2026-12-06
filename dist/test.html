@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>FieldMap scoring tests</title></head>
+<body>
+<h1>FieldMap scoring tests (synthetic data)</h1>
+<pre id="out">running…</pre>
+<script type="module">
+import { computeSignals, totalScore, focusShare, DEFAULT_WEIGHTS } from './js/scoring.js';
+import { parseTerms, buildQuery } from './js/query.js';
+import { nameMatches, orgMatches, matchProjects, nameParts } from './js/reporter.js';
+import { parseJsonLoose, normalizeConcepts, filterExplanation, normalizeHiring } from './js/ai.js';
+const results = [];
+const test = (name, fn) => { try { fn(); results.push('PASS ' + name); } catch (e) { results.push('FAIL ' + name + ': ' + e.message); } };
+const eq = (a, b, msg = '') => { if (Math.abs(a - b) > 1e-9) throw new Error(`${msg} expected ${b}, got ${a}`); };
+
+const ctx = { year: 2026, maxRelevance: 100 };
+const work = (year, rel, awards = []) => ({ year, relevance: rel, awards });
+const base = { works: [work(2026, 50, [{ id: 'G1' }]), work(2025, 50, [{ id: 'G2' }]), work(2020, 0)],
+  topics: new Map([['T1', 2], ['T2', 1]]), collab: { status: 'disabled' } };
+
+test('topic: without focus data, uses relevance only', () => eq(computeSignals(base, ctx).topic.value, 1));
+test('topic: focused specialist (5 of 7) keeps full score', () =>
+  eq(computeSignals({ ...base, focus: { matched: 5, total: 7 } }, ctx).topic.value, 1));
+test('topic: off-focus author (1 of 17) is down-weighted', () =>
+  eq(computeSignals({ ...base, focus: { matched: 1, total: 17 } }, ctx).topic.value, 0.5 + 0.5 * (1 / 20) / 0.5));
+test('focus smoothing: 1 of 1 is 0.25, not 1', () => eq(focusShare({ matched: 1, total: 1 }), 0.25));
+test('query: synonyms OR-ed, groups AND-ed, phrases quoted, exclusions NOT-ed', () => {
+  const q = buildQuery([['gut microbiota', 'microbiome'], ['immune development'], []], ['obesity', 'diabetes']);
+  if (q !== '("gut microbiota" OR microbiome) AND "immune development" NOT (obesity OR diabetes)') throw new Error(q);
+});
+test('query: parser splits Chinese commas and strips syntax characters', () => {
+  const t = parseTerms('gut "microbiota"，(IgA); x');
+  if (JSON.stringify(t) !== JSON.stringify(['gut microbiota', 'IgA'])) throw new Error(JSON.stringify(t));
+});
+test('query: empty first concept is rejected', () => {
+  let threw = false; try { buildQuery([[], [], []]); } catch { threw = true; }
+  eq(+threw, 1);
+});
+test('recent counts only last 3 years', () => eq(computeSignals(base, ctx).recent.value, Math.log2(3) / Math.log2(6)));
+test('funding: one verified NIH project gives 0.7', () =>
+  eq(computeSignals({ ...base, nih: { status: 'ok', projects: [{}], nameOnly: [] } }, ctx).funding.value, 0.7));
+test('funding: name-only projects are not scored', () =>
+  eq(computeSignals({ ...base, nih: { status: 'ok', projects: [], nameOnly: [{}, {}] } }, ctx).funding.value, 0));
+test('funding: missing NIH service is disabled, not zero', () =>
+  eq(computeSignals(base, ctx).funding.status === 'disabled' ? 1 : 0, 1));
+test('disabled collab is excluded from score', () => {
+  const t = totalScore(computeSignals(base, ctx));
+  eq(t.used, 2); eq(t.active, 2);
+});
+test('renormalization: all used signals at 1 give 100', () => {
+  const s = { topic: { status: 'ok', value: 1 }, recent: { status: 'ok', value: 1 },
+    collab: { status: 'disabled', value: 0 }, funding: { status: 'ok', value: 1 } };
+  eq(totalScore(s).score, 100);
+});
+test('failed signal is excluded but still counted as active', () => {
+  const s = { topic: { status: 'ok', value: .5 }, recent: { status: 'ok', value: .5 },
+    collab: { status: 'failed', value: 0 }, funding: { status: 'ok', value: .5 } };
+  const t = totalScore(s); eq(t.score, 50); eq(t.used, 3); eq(t.active, 4);
+});
+test('direct collaboration gives collab 1', () =>
+  eq(computeSignals({ ...base, collab: { status: 'ok', direct: [{}], shared: [] } }, ctx).collab.value, 1));
+test('two shared coauthors give collab 2/3', () =>
+  eq(computeSignals({ ...base, collab: { status: 'ok', direct: [], shared: [{}, {}] } }, ctx).collab.value, 2 / 3));
+test('zero weight removes a signal', () => {
+  const s = { topic: { status: 'ok', value: 1 }, recent: { status: 'ok', value: 0 },
+    collab: { status: 'disabled', value: 0 }, funding: { status: 'ok', value: 0 } };
+  eq(totalScore(s, { ...DEFAULT_WEIGHTS, recent: 0, funding: 0 }).score, 100);
+});
+const P = (first, last) => ({ first_name: first, last_name: last });
+test('name: exact first + last matches', () => eq(+nameMatches(nameParts('Melody Yue Zeng'), P('MELODY', 'ZENG')), 1));
+test('name: first-name prefix is rejected (Yan vs Yanliang)', () => eq(+nameMatches(nameParts('Yan Zhang'), P('Yanliang', 'Zhang')), 0));
+test('name: initial is accepted', () => eq(+nameMatches(nameParts('J. B. Lubin'), P('Jean', 'Lubin')), 1));
+test('name: accents and hyphens normalized', () => eq(+nameMatches(nameParts('Pablo Pérez‐Piñera'), P('Pablo', 'PEREZ-PINERA')), 1));
+test('name: Turkish dotless i normalized', () => eq(+nameMatches(nameParts('Emrah Altındiş'), P('EMRAH', 'ALTINDIS')), 1));
+test('org: RePORTER abbreviation matches', () => eq(+orgMatches('Cornell University', 'WEILL MEDICAL COLL OF CORNELL UNIV'), 1));
+test('org: UT Health Houston abbreviations', () => eq(+orgMatches('The University of Texas Health Science Center at Houston', 'UNIVERSITY OF TEXAS HLTH SCI CTR HOUSTON'), 1));
+test('org: different UC campuses rejected', () => eq(+orgMatches('University of California, San Francisco', 'UNIVERSITY OF CALIFORNIA, SAN DIEGO'), 0));
+test('matchProjects: active + org match verified; other org is name-only; expired dropped', () => {
+  const cand = { id: 'A1', nameParts: nameParts('Charles Gersbach'), institutions: ['Harvard University', 'Duke University'] };
+  const row = (num, org, end) => ({ core_project_num: num, appl_id: 1, project_start_date: '2024-01-01', project_end_date: end,
+    organization: { org_name: org }, principal_investigators: [P('Charles', 'Gersbach')] });
+  const r = matchProjects([cand], [row('R01A', 'DUKE UNIVERSITY', '2028-01-01'), row('R01A', 'DUKE UNIVERSITY', '2028-01-01'),
+    row('R01B', 'STANFORD UNIVERSITY', '2028-01-01'), row('R01C', 'DUKE UNIVERSITY', '2025-01-01')], '2026-12-04').get('A1');
+  eq(r.projects.length, 1); eq(r.nameOnly.length, 1);
+});
+test('ai: JSON extracted from code fence', () => eq(parseJsonLoose('```json\n{"a":1}\n```').a, 1));
+test('ai: non-JSON reply throws', () => { let ok = false; try { parseJsonLoose('sorry'); } catch { ok = true; } eq(+ok, 1); });
+test('ai: concepts capped at 3 x 8, padded, bad ORCID dropped', () => {
+  const r = normalizeConcepts({ concepts: [Array.from({ length: 10 }, (_, i) => 'term ' + i), ['b1'], ['c1'], ['d1']], exclude: ['obesity', 5], orcid: 'abc' });
+  eq(r.concepts.length, 3); eq(r.concepts[0].length, 8); eq(r.exclude.length, 1); eq(r.orcid, '');
+  eq(normalizeConcepts({ concepts: [['x y']], orcid: '0000-0002-1825-009X' }).concepts.length, 3);
+});
+test('ai: empty concepts throw', () => { let ok = false; try { normalizeConcepts({ concepts: [[]] }); } catch { ok = true; } eq(+ok, 1); });
+test('ai: sentences citing unknown evidence are dropped', () => {
+  const ev = { papers: [{ id: 'W1' }], nih_projects: [{ id: 'R01AI1' }], collaboration: null };
+  const r = filterExplanation({ sentences: [{ text: 'ok', sources: ['W1', 'R01AI1'] }, { text: 'made up', sources: ['W999'] },
+    { text: 'no source', sources: [] }, { text: 'collab', sources: ['collab'] }] }, ev);
+  eq(r.sentences.length, 1); eq(r.dropped, 3);
+});
+test('hiring: bad URLs and mismatched findings are dropped', () => {
+  const r = normalizeHiring({ findings: [{ url: 'https://lab.example.edu/join', status: 'verified', quote: 'We are hiring a postdoc' },
+    { url: 'javascript:alert(1)', status: 'verified' }, { url: 'https://x.example.com', status: 'mismatch' },
+    { url: 'https://www.linkedin.com/posts/x', status: 'unverified' }], dropped: 1 });
+  eq(r.findings.length, 2); eq(r.dropped, 1);
+});
+test('hiring: Markdown links removed from note', () => { const r = normalizeHiring({ note: 'See the [T32 page](https://x.edu/t32) for details.' }); if (r.note !== 'See the T32 page for details.') throw new Error(r.note); });
+test('hiring: malformed reply gives empty result', () => eq(normalizeHiring(null).findings.length, 0));
+test('hiring: note cut mid-word keeps whole sentences', () => { const r = normalizeHiring({ note: 'Two Jaspan Lab postdoc listings appear on academicjobs.net. See also the [seattlech' }); if (r.note !== 'Two Jaspan Lab postdoc listings appear on academicjobs.net.') throw new Error(r.note); });
+document.querySelector('#out').textContent = results.join('\n') +
+  `\n\n${results.filter(r => r.startsWith('PASS')).length}/${results.length} passed`;
+</script>
+</body>
+</html>

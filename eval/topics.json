@@ -1,0 +1,29 @@
+[
+  {
+    "id": "gut-immune",
+    "topic": "how the gut microbiota shapes immune development in early life",
+    "groups": [["gut microbiota", "gut microbiome", "intestinal microbiota", "commensal bacteria"],
+               ["immune", "immunity", "T cell", "IgA"],
+               ["early life", "neonatal", "infant", "immune development"]],
+    "exclude": ["obesity", "diabetes", "metabolic syndrome"]
+  },
+  {
+    "id": "maternal-fetal",
+    "topic": "immunology of the maternal-fetal interface and the placenta",
+    "groups": [["maternal-fetal interface", "placenta", "placental", "decidua", "pregnancy"],
+               ["immune", "immunity", "T cell", "immune tolerance", "macrophage"]],
+    "exclude": []
+  },
+  {
+    "id": "plant-immunity",
+    "topic": "plant immunity and pathogen effector proteins",
+    "groups": [["plant immunity", "plant immune", "pattern-triggered immunity"], ["effector", "effectors"]],
+    "exclude": []
+  },
+  {
+    "id": "base-editing",
+    "topic": "CRISPR base editing and prime editing",
+    "groups": [["base editing", "base editor", "base editors", "prime editing"]],
+    "exclude": []
+  }
+]

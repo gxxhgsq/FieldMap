@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FieldMap · Project report</title>
+  <meta name="description" content="FieldMap: an evidence-based tool that helps PhD students and postdocs find US life-science labs by research topic. Project report, methods, evaluation and reproduction guide.">
+  <link rel="stylesheet" href="styles.css?v=20261210">
+  <style>
+    .report { max-width: 820px; }
+    .report h2 { margin-top: 64px; font-size: 30px; }
+    .report h3 { margin-top: 32px; }
+    .report p, .report li { font-size: 16px; line-height: 1.7; color: var(--ink-2); }
+    .report figure { margin: 28px 0; }
+    .report figure img { width: auto; max-width: 100%; margin: 0 auto; border: 1px solid var(--rule); border-radius: 3px; display: block; }
+    .report figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .report table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 18px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+    .report th { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--ink); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); }
+    .report td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .report code, .report pre { font-family: var(--mono); font-size: 13px; }
+    .report pre { background: var(--surface); border: 1px solid var(--rule); padding: 14px 16px; overflow-x: auto; line-height: 1.5; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .links a { text-decoration: none; }
+    .pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 24px 0; }
+    .pipeline div { border: 1px solid var(--rule-strong); background: var(--surface); padding: 12px; font-size: 13px; color: var(--ink-2); }
+    .pipeline div:last-child { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pipeline b { display: block; font-family: var(--serif); font-size: 16px; color: inherit; margin-bottom: 4px; }
+    .pipeline div:not(:last-child) b { color: var(--ink); }
+    .callout { border-left: 2px solid var(--accent-2); background: #f7f9fa; padding: 12px 16px; margin: 20px 0; }
+    .barrow { display: grid; grid-template-columns: 230px 1fr 1fr; gap: 12px; align-items: center; font-size: 13.5px; margin: 8px 0; }
+    .bar2 { height: 14px; background: var(--rule); position: relative; }
+    .bar2 i { position: absolute; inset: 0 auto 0 0; background: var(--oxblood); }
+    .bar2.fm i { background: var(--accent); }
+    .bar2 span { position: absolute; right: -40px; top: -2px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+    @media (max-width: 720px) { .pipeline { grid-template-columns: 1fr; } .barrow { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body id="top">
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">FieldMap</span><span class="brand-tag">Project report</span></a>
+      <nav><a href="#intro">Introduction</a><a href="#method">Method</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#reproduce">Reproduce</a><a class="btn-quiet" href="index.html">Open the app</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap report">
+    <section class="hero">
+      <p class="eyebrow">Final project · Introduction to AI Applications · December 2026</p>
+      <h1>FieldMap: finding the labs that work on your question, with evidence for every claim</h1>
+      <p class="lede">An evidence-based search tool that helps PhD students and postdocs find US life-science lab heads by research topic, see who in their own co-author network connects them to each lab, and check which shortlisted labs are openly hiring. It ranks people with one transparent score, links every claim to a public source, and uses an LLM only where language helps and facts are not at stake.</p>
+      <p class="meta">Siqi Guo</p>
+      <div class="links">
+        <a class="btn-primary" href="index.html">Try FieldMap</a>
+        <a class="btn-quiet" href="https://github.com/REPLACE_WITH_USERNAME/fieldmap" id="repoLink">Source code on GitHub</a>
+        <a class="btn-quiet" href="FieldMap_final_presentation.pptx">Presentation slides</a>
+      </div>
+      <p id="fileNote" hidden class="meta" style="border-left:3px solid #8a2e2e;padding:8px 12px;background:#fff">You opened this report as a local file, and browsers will not run the app that way. Double-click <b>start_fieldmap.bat</b> in the project folder (or run <code>python -m http.server 8000</code> in <code>dist/</code>), then use the buttons again. 本报告是以本地文件打开的，浏览器无法这样运行 app：请双击项目文件夹里的 <b>start_fieldmap.bat</b>。</p>
+      <script>if (location.protocol === 'file:') { document.getElementById('fileNote').hidden = false; document.querySelectorAll('a[href="index.html"]').forEach(a => { a.href = 'http://127.0.0.1:8000/index.html'; }); }</script>
+    </section>
+
+    <section id="intro">
+      <p class="eyebrow">1 · Introduction</p>
+      <h2>Why this project</h2>
+      <p><b>Motivation.</b> The project started from something I kept seeing as a PhD student: as NIH funding tightened, many labs shrank, postdocs were let go, and applications from graduating students often went unanswered. Writing to a lab with no funding wastes everyone’s time, yet funding is rarely visible when you look for a lab. The PhD-to-postdoc move is also the moment many people shift into a neighbouring field, where they do not yet know who the active labs are. And it happens in the busiest year of a PhD. Literature databases such as PubMed find papers, not the labs behind them, and LinkedIn is not a purely academic space.</p>
+      <p>Choosing a postdoc or PhD lab shapes years of a researcher’s career, yet the search is still done with general web search, word of mouth, or, increasingly, a chatbot. Each has a weakness. Web search and personal networks are slow and mostly surface people you already know of. A chatbot answers instantly but can name people, positions or grants that cannot be verified, tends to repeat well-known names, and knows nothing after its training cutoff.</p>
+      <p><b>Objective.</b> Given a research topic, return US lab heads who actively publish on it, explain each recommendation with one transparent score, and show the public evidence behind every claim, so the user can check it in a click; show who in the user’s own co-author network links them to each lab; and, for a saved shortlist, check whether those labs have explicit open positions. The pilot targets biology (the first test case was microbiome and early-life immunity) and US institutions.</p>
+      <p><b>Boundaries.</b> FieldMap provides people and evidence. It does not contact anyone or write messages for the user, and it does not publish unverified claims about named people.</p>
+    </section>
+
+    <section id="method">
+      <p class="eyebrow">2 · Method</p>
+      <h2>How FieldMap works</h2>
+      <div class="pipeline">
+        <div><b>1 · Concepts</b>Up to 3 concept groups. Synonyms OR-ed, concepts AND-ed, exclusions NOT-ed, multi-word terms as exact phrases.</div>
+        <div><b>2 · Papers</b>OpenAlex title/abstract search: articles from the last 5 years with a US institution; the 400 most relevant.</div>
+        <div><b>3 · Lab heads</b>Last and corresponding authors with a US affiliation (a proxy for PI); people whose latest affiliation is outside the US are dropped.</div>
+        <div><b>4 · Signals</b>Topic and research focus, recent activity, collaboration path, verified NIH funding.</div>
+        <div><b>5 · One score</b>Weighted, renormalised over available signals, with a source link for every number.</div>
+        <div><b>6 · Shortlist</b>Save labs, then check each for explicit job postings (verified on the live page, not scored).</div>
+      </div>
+
+      <h3>Scoring</h3>
+      <table>
+        <thead><tr><th>Signal</th><th>Weight</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr><td>Topic</td><td>40%</td><td>Half: log-normalised relevance of the person’s matching papers. Half: <b>research focus</b>, matching ÷ (all papers in the last 5 years + 3), full at 50%. Someone who publishes on the topic only occasionally is down-weighted.</td></tr>
+          <tr><td>Recent activity</td><td>20%</td><td>Matching last- or corresponding-author papers in the last 3 years; full at 5.</td></tr>
+          <tr><td>Collaboration</td><td>20%</td><td>1 if the user has co-authored with the person, otherwise shared co-authors ÷ 3. Needs the user’s ORCID; off otherwise.</td></tr>
+          <tr><td>Funding</td><td>20%</td><td>Active NIH RePORTER projects listing the person as PI, counted only if the PI name <i>and</i> the awardee organisation match (1 → 0.7, 2 → 0.9, 3+ → 1).</td></tr>
+        </tbody>
+      </table>
+      <p>Signals that are off or whose lookup failed are excluded and the remaining weights renormalised, so every person gets <b>one</b> score labelled with how many signals it uses. (An earlier version showed a lower–upper interval because most signals had no data; see the design decisions below.) Weights are adjustable in the page.</p>
+
+      <h3>Where AI is used, and where it is not</h3>
+      <p>Claude Sonnet 5.5 (via OpenRouter) is used for five bounded tasks: turning a one-sentence description or an uploaded CV into concepts; adding synonyms; writing a short summary of evidence that was already retrieved; and extracting explicit job postings from web-search results for saved researchers. It never chooses, adds or scores researchers. Every model reply is validated in the browser: summary sentences that cite an evidence ID not on the page are dropped, and every job-posting quote is re-fetched and checked on the live page by the relay before it is shown as “verified”.</p>
+
+      <h3>Architecture</h3>
+      <p>A static site (native ES modules, no build step) calls OpenAlex directly from the browser. A stateless Cloudflare Worker relays the two services that cannot be called from a browser: NIH RePORTER (its CORS preflight is rejected) and OpenRouter (the API key must stay secret). The Worker accepts only fixed tasks with fixed prompts, answers only allowed origins, and stores nothing.</p>
+
+      <h3>Key design decisions: explore, then prune</h3>
+      <table>
+        <thead><tr><th>Explored</th><th>Kept</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Seven scoring dimensions, monitoring worker, relationship graph, candidate-pool state machine (first version)</td><td>Four signals, one workflow</td><td>Most dimensions had no reliable data, so scores could only be shown as wide intervals, which users could not act on.</td></tr>
+          <tr><td>LLM web search to discover people</td><td>Bibliographic database search; LLM only for wording</td><td>LLM discovery was slow (about a minute to the first result), hard to reproduce, and could not guarantee that people exist.</td></tr>
+          <tr><td>Plain keyword search</td><td>Concept groups with phrases and exclusions, plus research focus</td><td>“gut microbiota immune development” returned metabolic-disease labs: “development” also matched “diabetes development”.</td></tr>
+          <tr><td>North America</td><td>US only</td><td>One country keeps affiliation and funding checks consistent.</td></tr>
+          <tr><td>Inferred hiring signals (new grants, growing author lists)</td><td>Only explicit postings, unscored</td><td>Inference about whether a named person is hiring would be presented as fact without evidence.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="results">
+      <p class="eyebrow">3 · Results</p>
+      <h2>What it produces</h2>
+      <p>FieldMap supports one workflow from start to finish: describe a topic, get ranked labs with evidence, see who links you to each lab, save a shortlist, and check whether those labs are hiring. All screenshots below are from the live system on 6 December 2026 with real data.</p>
+
+      <h3>3.1 From one sentence to a ranked list</h3>
+      <figure><a href="showcase/concepts.png"><img src="showcase/concepts.png" alt="AI-generated concept groups from one sentence"></a><figcaption><b>Figure 1.</b> One sentence (“how the gut microbiota shape the immune system development in early life”) becomes three concept groups with synonyms and an exclusion list (metabolic disease, obesity, type 2 diabetes). The user reviews them before searching. Click any figure to open it at full size.</figcaption></figure>
+      <figure><a href="showcase/results.png"><img src="showcase/results.png" alt="Ranked researchers with one score each"></a><figcaption><b>Figure 2.</b> Ranked lab heads for this query (72 matching papers, 30 US last or corresponding authors). Each card shows one score, the four signal bars and their counts (matching papers, shared co-authors, active NIH projects), and the exact Boolean query sent to OpenAlex. The top result has no recent matching papers but scores on collaboration and funding, which the bars make visible.</figcaption></figure>
+
+      <h3>3.2 Evidence for every claim</h3>
+      <figure><a href="showcase/dialog.png"><img src="showcase/dialog.png" alt="Evidence dialog: score breakdown, papers, NIH projects, collaboration paths"></a><figcaption><b>Figure 3.</b> The evidence dialog. Every part of the score is explained, and each paper, NIH project and co-author path links to its source. NIH projects count only when both the PI name and the awardee organization match.</figcaption></figure>
+      <figure><a href="showcase/summary.png"><img src="showcase/summary.png" alt="AI summary with a citation for every sentence"></a><figcaption><b>Figure 4.</b> The AI summary, written by Claude from the evidence above only. Every sentence cites a paper or NIH project, and the last sentence says plainly that the match is partial (“only 4 of 558 recent works fit the search”).</figcaption></figure>
+
+      <h3>3.3 Collaboration paths: who can connect you to a lab</h3>
+      <p>For a PhD student or postdoc, knowing a lab is only half the problem; the other half is having someone who can introduce you or tell you what the lab is like. When the user gives their ORCID or OpenAlex ID, FieldMap looks for these links in the publication record:</p>
+      <ol>
+        <li>It fetches the user’s papers from the last 10 years and lists their co-authors, keeping the 100 most frequent.</li>
+        <li>It asks OpenAlex for papers from the same 10 years written by any candidate <i>together with</i> any of those co-authors. Each hit gives a two-step path: <b>you → shared paper → co-author → their paper with the lab head → lab head</b>.</li>
+        <li>It separately checks whether the user has ever co-authored directly with a candidate.</li>
+      </ol>
+      <p>Every step in a path links to the actual paper, so the user can see how close the connection is (a 2026 paper with a long-term collaborator means more than a 200-author consortium paper). The collaboration signal is 1 for a direct co-author, otherwise the number of distinct shared co-authors ÷ 3, capped at 1, and it carries 20% of the score. FieldMap does not contact anyone: it shows who the user already knows in common, and the user decides whether to ask for an introduction.</p>
+      <figure><a href="showcase/collab.png"><img src="showcase/collab.png" alt="Card with three shared co-authors and the collaboration paths behind it"></a><figcaption><b>Figure 5.</b> The top card for the query above has collaboration 100/100 because of three shared co-authors. The evidence dialog lists each path with links to both papers, for example you → 2023 paper → a shared co-author → 2026 paper → the lab head. Limits: paths depend on OpenAlex author disambiguation, and a shared co-author is a lead, not an endorsement.</figcaption></figure>
+
+      <h3>3.4 From a shortlist to openings</h3>
+      <p>The project began as a job-search problem: PhD students and postdocs need labs that both fit their research and are actually hiring. Saving a researcher adds them to a shortlist kept in the user’s browser. Each saved lab has a <b>Check openings</b> button that looks for <b>explicit</b> recruitment, never guesses:</p>
+      <ul>
+        <li>Two web searches run in parallel through the relay: one across lab sites, institutional HR pages and academic job boards, one restricted to LinkedIn.</li>
+        <li>Claude reads only the returned results and must give, for each posting, the exact URL, a word-for-word quote announcing the position, the position type and the date if shown.</li>
+        <li>The relay then reopens every page itself. A posting is labelled <b>verified</b> only if the quote and the lab head’s surname are on the live page. Pages that block automated access, such as LinkedIn, are labelled <b>not verified</b>, and quotes that are not found on the page are dropped.</li>
+        <li>One-click manual searches are always offered: LinkedIn Jobs, LinkedIn posts, Nature Careers, Science Careers and the lab website.</li>
+      </ul>
+      <p>Hiring is deliberately <b>not scored</b>: many labs recruit without posting, so the absence of a posting says little, and an inferred guess about whether a named person is hiring would look like a fact without evidence.</p>
+      <figure><a href="showcase/hiring.png"><img src="showcase/hiring.png" alt="Opening checks for three saved researchers"></a><figcaption><b>Figure 6.</b> Opening checks for three saved lab heads from the search above. Two labs have explicit postdoc postings, each with the quote that was found on the reopened page. For the third, no explicit posting was found, and a generic department recruiting page was correctly not counted. (In this screenshot the AI notes are cut off mid-sentence; this was fixed afterwards.)</figcaption></figure>
+
+      <h3>3.5 A worked example: why was an expected expert missing?</h3>
+      <p>Searching “maternal-fetal interface, placental immunity” did not list a researcher the student expected to see. The diagnosis tool re-checked him against the same query (Figure 7): only 1 of his 50 recent papers used either phrase, so he ranked #180 of 275 candidates by summed relevance, far below the 45 examined. His papers say “pregnancy”, “fetal tolerance”, “placenta” instead. The fix is wording, not ranking, and the tool says which.</p>
+      <figure><a href="showcase/why.png"><img src="showcase/why.png" alt="Why isn't someone listed diagnosis"></a><figcaption><b>Figure 7.</b> “Why isn’t someone listed?” reports the first pipeline step that excluded a person.</figcaption></figure>
+
+      <h3>3.6 Evaluation: FieldMap vs. a chatbot alone</h3>
+      <div id="eval"><p class="meta">Evaluation results are loading…</p></div>
+      <p class="meta">Method: for 4 topics, Claude Sonnet 5.5 without web access was asked for 10 US lab heads, each with institution, reason and a source URL. Each name was checked against OpenAlex (does an author with that name and at least 5 papers exist; is the stated institution among their latest affiliations; have they published on the topic in the last 5 years), and each source URL was fetched (does it load and mention the surname). FieldMap’s lists satisfy the first three by construction because they are built from OpenAlex. Script: <code>eval/evaluate.py</code>; raw outputs in <code>eval/results/</code>.</p>
+    </section>
+
+    <section id="discussion">
+      <p class="eyebrow">4 · Discussion</p>
+      <h2>Judgement, caveats and next steps</h2>
+      <p><b>What works.</b> The core promise holds: every recommended person exists in the bibliographic record, every number links to its source, the same query gives the same ranking, and the LLM’s contribution is visible and checkable. The research-focus signal fixed the most visible failure of the first version (specialists out-ranked by prolific generalists), and the diagnosis tool turns “the system missed someone” from a mystery into a concrete wording problem.</p>
+      <p><b>Caveats.</b></p>
+      <ul>
+        <li>Last or corresponding authorship is a proxy for leading a lab. Affiliations come from OpenAlex and can lag; same-name authors can be merged or split.</li>
+        <li>Recall depends on the user’s wording. Strict AND across concepts misses experts whose papers use other phrases (the worked example above).</li>
+        <li>Funding covers NIH only; institution aliases and multi-site awards can be missed.</li>
+        <li>The hiring check only finds openings that are posted publicly; LinkedIn pages cannot be fetched automatically and are shown as “not verified”.</li>
+        <li>AI summaries are checked for valid citations, not for whether each sentence fairly summarises its source.</li>
+        <li>The evaluation is small (4 topics) and measures verifiability, not the quality of the match for a particular student.</li>
+      </ul>
+      <p><b>Broader implication.</b> For decisions about real people, a useful pattern is to let databases decide <i>who</i> and let the language model help with <i>how to search</i> and <i>how to read</i>, with every model output tied back to a checkable source.</p>
+      <p><b>Future work.</b> A faithfulness check on AI summaries; AI suggestions that turn a “why isn’t someone listed?” diagnosis into extra synonyms; a larger evaluation with student relevance ratings; and the proposal’s ceiling goals: academic event recommendations and notifications.</p>
+    </section>
+
+    <section id="reproduce">
+      <p class="eyebrow">5 · Reproduce</p>
+      <h2>Run it yourself</h2>
+      <pre># 1. Run the site locally (Python 3; no other dependencies)
+cd dist
+python -m http.server 8000          # open http://localhost:8000
+
+# 2. Unit tests (34, synthetic data): open http://localhost:8000/test.html
+
+# 3. Optional relay for NIH funding and AI features
+#    Cloudflare dashboard → Workers → paste worker/reporter-proxy.js
+#    Secret OPENROUTER_API_KEY; variable ALLOWED_ORIGINS=https://your-site,http://localhost:8000
+#    Put the Worker URL in dist/js/config.js
+
+# 4. Evaluation
+cd ..; python -m http.server 8001   # then load eval/fieldmap_run.html in a browser
+python eval/evaluate.py             # needs eval/.keys.json with an OpenRouter key</pre>
+      <p>Full setup, including the Worker deployment and costs, is in the repository README. Data: <a href="https://openalex.org">OpenAlex</a> (CC0) and <a href="https://reporter.nih.gov/">NIH RePORTER</a>, accessed December 2026. Typical costs: an OpenAlex search uses about $0.004 of the free daily budget; an AI concept or summary request costs about one cent; a hiring check is estimated at about $0.05.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>FieldMap course prototype · Recommendations are leads, not conclusions.</p>
+      <p>Drafted with assistance from Codex (OpenAI) and revised with assistance from Claude (Anthropic), based on the direction of Siqi Guo.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    // Evaluation figures come from eval/results/summary.json, copied to showcase/eval_summary.json.
+    const box = document.querySelector('#eval');
+    try {
+      const s = await (await fetch('showcase/eval_summary.json')).json();
+      const o = s.overall;
+      const rows = [
+        ['Named person exists in OpenAlex', o.exists, 100],
+        ['…at the stated institution', o.exists_at_stated_institution, 100],
+        ['…has published on the topic in 5 years', o.published_on_topic_5y, 100],
+        ['Source link loads and names the person', o.source_loads_and_mentions, 100],
+      ];
+      const bar = (v, cls) => `<div class="bar2 ${cls}"><i style="width:${v}%"></i><span>${v}%</span></div>`;
+      box.innerHTML = `<div class="barrow"><span></span><b style="color:var(--oxblood)">Chatbot alone</b><b style="color:var(--accent)">FieldMap</b></div>`
+        + rows.map(([label, a, b]) => `<div class="barrow"><span>${label}</span>${bar(a, '')}${bar(b, 'fm')}</div>`).join('')
+        + `<p class="meta" style="margin-top:14px">Median OpenAlex h-index of the people recommended: chatbot ${o.baseline_median_h}, FieldMap ${o.fieldmap_median_h}. `
+        + `Average 4 topics × 10 people, run on ${s.date} with ${s.model}. FieldMap values hold by construction (people are taken from OpenAlex works) except the last, where every claim links to an OpenAlex, DOI, PubMed or RePORTER record.</p>`;
+    } catch {
+      box.innerHTML = '<p class="meta">Evaluation results not yet available.</p>';
+    }
+  </script>
+</body>
+</html>

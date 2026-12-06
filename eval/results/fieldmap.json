@@ -1,0 +1,520 @@
+{
+ "gut-immune": {
+  "query": "(\"gut microbiota\" OR \"gut microbiome\" OR \"intestinal microbiota\" OR \"commensal bacteria\") AND (immune OR immunity OR \"T cell\" OR IgA) AND (\"early life\" OR neonatal OR infant OR \"immune development\") NOT (obesity OR diabetes OR \"metabolic syndrome\")",
+  "totalHits": 281,
+  "worksAnalysed": 281,
+  "top": [
+   {
+    "id": "A5084758555",
+    "name": "Laxmi Yeruva",
+    "institution": "University of Arkansas for Medical Sciences",
+    "score": 97,
+    "hIndex": 28,
+    "matchedPapers": 5,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0003-4289-9109"
+   },
+   {
+    "id": "A5079923726",
+    "name": "Kirsi M. Järvinen",
+    "institution": "University of Rochester",
+    "score": 91,
+    "hIndex": 49,
+    "matchedPapers": 5,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0003-1548-6712"
+   },
+   {
+    "id": "A5079455826",
+    "name": "Adriana Weinberg",
+    "institution": "University of Colorado Anschutz",
+    "score": 83,
+    "hIndex": 67,
+    "matchedPapers": 3,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0001-6920-0623"
+   },
+   {
+    "id": "A5102783080",
+    "name": "Melody Yue Zeng",
+    "institution": "Cornell University",
+    "score": 77,
+    "hIndex": 24,
+    "matchedPapers": 3,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0002-0031-4267"
+   },
+   {
+    "id": "A5072116225",
+    "name": "Heather B. Jaspan",
+    "institution": "University of Washington",
+    "score": 75,
+    "hIndex": 43,
+    "matchedPapers": 4,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0002-0745-6073"
+   },
+   {
+    "id": "A5014404632",
+    "name": "Carina Venter",
+    "institution": "University of Colorado Boulder",
+    "score": 73,
+    "hIndex": 67,
+    "matchedPapers": 2,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0002-7473-5355"
+   },
+   {
+    "id": "A5073257135",
+    "name": "Donald D. Nyangahu",
+    "institution": "Rutgers, The State University of New Jersey",
+    "score": 70,
+    "hIndex": 9,
+    "matchedPapers": 3,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0003-3592-3967"
+   },
+   {
+    "id": "A5077336507",
+    "name": "Burcu Tepekule",
+    "institution": "Princeton University",
+    "score": 65,
+    "hIndex": 13,
+    "matchedPapers": 1,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0001-6936-9138"
+   },
+   {
+    "id": "A5110014906",
+    "name": "Charlotte Jessica E. Metcalf",
+    "institution": "Princeton University",
+    "score": 65,
+    "hIndex": 72,
+    "matchedPapers": 1,
+    "focus": null,
+    "orcid": "https://orcid.org/0000-0003-3166-7521"
+   },
+   {
+    "id": "A5110657856",
+    "name": "Minghua Tang",
+    "institution": "Colorado State University",
+    "score": 65,
+    "hIndex": 24,
+    "matchedPapers": 1,
+    "focus": null,
+    "orcid": "https://orcid.org/0009-0003-7645-8069"
+   }
+  ]
+ },
+ "maternal-fetal": {
+  "query": "(\"maternal-fetal interface\" OR placenta OR placental OR decidua OR pregnancy) AND (immune OR immunity OR \"T cell\" OR \"immune tolerance\" OR macrophage)",
+  "totalHits": 2425,
+  "worksAnalysed": 400,
+  "top": [
+   {
+    "id": "A5072991309",
+    "name": "Erica L. Johnson",
+    "institution": "Morehouse School of Medicine",
+    "score": 93,
+    "hIndex": 20,
+    "matchedPapers": 5,
+    "focus": {
+     "total": 29,
+     "matched": 16
+    },
+    "orcid": "https://orcid.org/0000-0003-3230-8715"
+   },
+   {
+    "id": "A5071191360",
+    "name": "Sylvie Girard",
+    "institution": "Mayo Clinic",
+    "score": 88,
+    "hIndex": 30,
+    "matchedPapers": 7,
+    "focus": {
+     "total": 64,
+     "matched": 23
+    },
+    "orcid": "https://orcid.org/0000-0002-5164-5816"
+   },
+   {
+    "id": "A5053384028",
+    "name": "Tamara Tilburgs",
+    "institution": "University of Cincinnati",
+    "score": 88,
+    "hIndex": 30,
+    "matchedPapers": 4,
+    "focus": {
+     "total": 36,
+     "matched": 23
+    },
+    "orcid": "https://orcid.org/0000-0003-2734-6485"
+   },
+   {
+    "id": "A5068046530",
+    "name": "Elizabeth Ann L. Enninga",
+    "institution": "Mayo Clinic",
+    "score": 75,
+    "hIndex": 24,
+    "matchedPapers": 4,
+    "focus": {
+     "total": 70,
+     "matched": 29
+    },
+    "orcid": "https://orcid.org/0000-0003-3621-7335"
+   },
+   {
+    "id": "A5009050136",
+    "name": "Kristina M. Adams Waldorf",
+    "institution": "University of Washington",
+    "score": 74,
+    "hIndex": 52,
+    "matchedPapers": 6,
+    "focus": {
+     "total": 57,
+     "matched": 16
+    },
+    "orcid": "https://orcid.org/0000-0002-6939-7224"
+   },
+   {
+    "id": "A5008868367",
+    "name": "Andrea G. Edlow",
+    "institution": "Harvard University",
+    "score": 72,
+    "hIndex": 42,
+    "matchedPapers": 5,
+    "focus": {
+     "total": 120,
+     "matched": 40
+    },
+    "orcid": "https://orcid.org/0000-0003-2915-5949"
+   },
+   {
+    "id": "A5046124059",
+    "name": "Babbette B LaMarca",
+    "institution": "University of Mississippi Medical Center",
+    "score": 71,
+    "hIndex": 56,
+    "matchedPapers": 3,
+    "focus": {
+     "total": 103,
+     "matched": 59
+    },
+    "orcid": "https://orcid.org/0000-0002-3340-6088"
+   },
+   {
+    "id": "A5012191640",
+    "name": "Nardhy Gomez‐Lopez",
+    "institution": "Wayne State University",
+    "score": 70,
+    "hIndex": 67,
+    "matchedPapers": 9,
+    "focus": {
+     "total": 128,
+     "matched": 47
+    },
+    "orcid": "https://orcid.org/0000-0002-3406-5262"
+   },
+   {
+    "id": "A5031559341",
+    "name": "Irina D. Burd",
+    "institution": "University of Maryland, Baltimore",
+    "score": 64,
+    "hIndex": 44,
+    "matchedPapers": 6,
+    "focus": {
+     "total": 71,
+     "matched": 23
+    },
+    "orcid": "https://orcid.org/0000-0001-7256-7784"
+   },
+   {
+    "id": "A5081030853",
+    "name": "Stephen A. McCartney",
+    "institution": "University of Washington",
+    "score": 64,
+    "hIndex": 18,
+    "matchedPapers": 3,
+    "focus": {
+     "total": 28,
+     "matched": 8
+    },
+    "orcid": "https://orcid.org/0000-0003-1102-6778"
+   }
+  ]
+ },
+ "plant-immunity": {
+  "query": "(\"plant immunity\" OR \"plant immune\" OR \"pattern-triggered immunity\") AND (effector OR effectors)",
+  "totalHits": 230,
+  "worksAnalysed": 230,
+  "top": [
+   {
+    "id": "A5004713116",
+    "name": "Wei Yao",
+    "institution": "University of Florida",
+    "score": 65,
+    "hIndex": 25,
+    "matchedPapers": 4,
+    "focus": {
+     "total": 80,
+     "matched": 7
+    },
+    "orcid": "https://orcid.org/0000-0001-9919-1940"
+   },
+   {
+    "id": "A5003198001",
+    "name": "Josephine H. R. Maidment",
+    "institution": "American Society of Plant Biologists",
+    "score": 61,
+    "hIndex": 7,
+    "matchedPapers": 3,
+    "focus": {
+     "total": 23,
+     "matched": 4
+    },
+    "orcid": "https://orcid.org/0000-0002-8229-2718"
+   },
+   {
+    "id": "A5031591081",
+    "name": "Thiago Maia",
+    "institution": "University of Nebraska–Lincoln",
+    "score": 57,
+    "hIndex": 7,
+    "matchedPapers": 1,
+    "focus": {
+     "total": 7,
+     "matched": 3
+    },
+    "orcid": "https://orcid.org/0000-0002-4966-6466"
+   },
+   {
+    "id": "A5011301116",
+    "name": "Xinnian Dong",
+    "institution": "Duke University",
+    "score": 55,
+    "hIndex": 78,
+    "matchedPapers": 2,
+    "focus": {
+     "total": 26,
+     "matched": 3
+    },
+    "orcid": "https://orcid.org/0000-0002-1120-0951"
+   },
+   {
+    "id": "A5031659601",
+    "name": "Muqing Zhang",
+    "institution": "University of Florida",
+    "score": 53,
+    "hIndex": 43,
+    "matchedPapers": 3,
+    "focus": {
+     "total": 162,
+     "matched": 6
+    },
+    "orcid": "https://orcid.org/0000-0003-3138-3422"
+   },
+   {
+    "id": "A5063170424",
+    "name": "Fumiaki Katagiri",
+    "institution": "University of Minnesota",
+    "score": 50,
+    "hIndex": 57,
+    "matchedPapers": 3,
+    "focus": {
+     "total": 18,
+     "matched": 3
+    },
+    "orcid": "https://orcid.org/0000-0001-6893-3788"
+   },
+   {
+    "id": "A5073551212",
+    "name": "Alan M. Jones",
+    "institution": "University of North Carolina at Chapel Hill",
+    "score": 50,
+    "hIndex": 76,
+    "matchedPapers": 2,
+    "focus": {
+     "total": 29,
+     "matched": 3
+    },
+    "orcid": "https://orcid.org/0000-0002-2365-6462"
+   },
+   {
+    "id": "A5032046529",
+    "name": "Jean T. Greenberg",
+    "institution": "University of Chicago",
+    "score": 49,
+    "hIndex": 53,
+    "matchedPapers": 3,
+    "focus": {
+     "total": 15,
+     "matched": 3
+    },
+    "orcid": "https://orcid.org/0000-0002-7213-7618"
+   },
+   {
+    "id": "A5010127425",
+    "name": "Pei Qin Ng",
+    "institution": "American Society of Plant Biologists",
+    "score": 49,
+    "hIndex": 3,
+    "matchedPapers": 2,
+    "focus": {
+     "total": 23,
+     "matched": 2
+    },
+    "orcid": "https://orcid.org/0000-0003-0944-1913"
+   },
+   {
+    "id": "A5058997649",
+    "name": "Libo Shan",
+    "institution": "Texas A&M University System",
+    "score": 47,
+    "hIndex": 69,
+    "matchedPapers": 2,
+    "focus": {
+     "total": 56,
+     "matched": 6
+    },
+    "orcid": "https://orcid.org/0000-0002-4798-9907"
+   }
+  ]
+ },
+ "base-editing": {
+  "query": "(\"base editing\" OR \"base editor\" OR \"base editors\" OR \"prime editing\")",
+  "totalHits": 901,
+  "worksAnalysed": 400,
+  "top": [
+   {
+    "id": "A5065535610",
+    "name": "David R. Liu",
+    "institution": "Harvard University",
+    "score": 100,
+    "hIndex": 135,
+    "matchedPapers": 33,
+    "focus": {
+     "total": 192,
+     "matched": 129
+    },
+    "orcid": "https://orcid.org/0000-0002-9943-7557"
+   },
+   {
+    "id": "A5044327001",
+    "name": "Alexis C. Komor",
+    "institution": "University of California San Diego",
+    "score": 85,
+    "hIndex": 26,
+    "matchedPapers": 8,
+    "focus": {
+     "total": 30,
+     "matched": 20
+    },
+    "orcid": "https://orcid.org/0000-0001-5043-0998"
+   },
+   {
+    "id": "A5082935107",
+    "name": "Yiping Qi",
+    "institution": "University of Maryland, College Park",
+    "score": 83,
+    "hIndex": 60,
+    "matchedPapers": 11,
+    "focus": {
+     "total": 100,
+     "matched": 39
+    },
+    "orcid": "https://orcid.org/0000-0002-9556-6706"
+   },
+   {
+    "id": "A5089203415",
+    "name": "Britt Adamson",
+    "institution": "Princeton University",
+    "score": 75,
+    "hIndex": 26,
+    "matchedPapers": 5,
+    "focus": {
+     "total": 18,
+     "matched": 8
+    },
+    "orcid": "https://orcid.org/0000-0002-9451-5819"
+   },
+   {
+    "id": "A5044466663",
+    "name": "Chang Long Li",
+    "institution": "University of Washington",
+    "score": 71,
+    "hIndex": 19,
+    "matchedPapers": 4,
+    "focus": {
+     "total": 22,
+     "matched": 11
+    },
+    "orcid": "https://orcid.org/0000-0003-1442-5168"
+   },
+   {
+    "id": "A5015794568",
+    "name": "Xue Gao",
+    "institution": "Rice University",
+    "score": 67,
+    "hIndex": 35,
+    "matchedPapers": 6,
+    "focus": {
+     "total": 48,
+     "matched": 16
+    },
+    "orcid": "https://orcid.org/0000-0003-3213-9704"
+   },
+   {
+    "id": "A5040568538",
+    "name": "Kiran Musunuru",
+    "institution": "University of Pennsylvania",
+    "score": 66,
+    "hIndex": 76,
+    "matchedPapers": 5,
+    "focus": {
+     "total": 88,
+     "matched": 33
+    },
+    "orcid": "https://orcid.org/0000-0003-3298-0368"
+   },
+   {
+    "id": "A5002394616",
+    "name": "Pablo Pérez‐Piñera",
+    "institution": "University of Illinois Urbana-Champaign",
+    "score": 66,
+    "hIndex": 42,
+    "matchedPapers": 4,
+    "focus": {
+     "total": 22,
+     "matched": 9
+    },
+    "orcid": "https://orcid.org/0000-0002-9167-0004"
+   },
+   {
+    "id": "A5025571012",
+    "name": "Erik J. Sontheimer",
+    "institution": "University of Massachusetts Chan Medical School",
+    "score": 62,
+    "hIndex": 60,
+    "matchedPapers": 5,
+    "focus": {
+     "total": 48,
+     "matched": 14
+    },
+    "orcid": "https://orcid.org/0000-0002-0881-0310"
+   },
+   {
+    "id": "A5010739155",
+    "name": "Beau R. Webber",
+    "institution": "University of Minnesota",
+    "score": 62,
+    "hIndex": 31,
+    "matchedPapers": 4,
+    "focus": {
+     "total": 90,
+     "matched": 22
+    },
+    "orcid": "https://orcid.org/0000-0002-3950-8747"
+   }
+  ]
+ }
+}
