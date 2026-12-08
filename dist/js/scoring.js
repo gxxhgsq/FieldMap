@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=20261210';
+import { t } from './i18n.js?v=20261211';
 // Pure scoring functions. Every signal is normalized to 0–1 and carries a status:
 //   'ok'       – computed from retrieved evidence
 //   'disabled' – not applicable (e.g. no user ID for collaborator paths)
@@ -6,12 +6,21 @@ import { t } from './i18n.js?v=20261210';
 // Disabled and failed signals are excluded and the remaining weights are renormalized,
 // so a researcher always gets one score instead of an interval.
 
+// Weights are relative importance (0–10), not percentages: the score divides by their sum,
+// so they never need to add up to anything. Influence is off by default.
 export const SIGNALS = [
-  { key: 'topic', weight: 40 },
-  { key: 'recent', weight: 20 },
-  { key: 'collab', weight: 20 },
-  { key: 'funding', weight: 20 },
+  { key: 'topic', weight: 4 },
+  { key: 'recent', weight: 2 },
+  { key: 'collab', weight: 2 },
+  { key: 'funding', weight: 2 },
+  { key: 'influence', weight: 0 },
 ];
+
+// Share of the total score each signal gets under the given weights (0–1).
+export function weightShares(weights) {
+  const sum = SIGNALS.reduce((s, { key }) => s + Math.max(0, Number(weights[key]) || 0), 0);
+  return Object.fromEntries(SIGNALS.map(({ key }) => [key, sum ? Math.max(0, Number(weights[key]) || 0) / sum : 0]));
+}
 
 export const DEFAULT_WEIGHTS = Object.fromEntries(SIGNALS.map(s => [s.key, s.weight]));
 
@@ -82,18 +91,23 @@ export function computeSignals(cand, ctx) {
     funding = { status: nih.status, value: 0, detail: t({ pending: 'sig.nihPending', failed: 'sig.nihFailed', disabled: 'sig.nihOff' }[nih.status] || 'sig.off') };
   }
 
-  return { topic, recent: recentSignal, collab, funding };
+  // Influence: the person's OpenAlex h-index across all fields, h ÷ 100, capped at 1.
+  const influence = cand.hIndex == null
+    ? { status: 'failed', value: 0, detail: t('sig.inflNone') }
+    : { status: 'ok', value: clamp01(cand.hIndex / 100), detail: t('sig.inflDetail', cand.hIndex) };
+
+  return { topic, recent: recentSignal, collab, funding, influence };
 }
 
 export function totalScore(signals, weights = DEFAULT_WEIGHTS) {
   let sum = 0, wsum = 0, used = 0;
   for (const { key } of SIGNALS) {
-    const s = signals[key];
+    const s = signals[key] || { status: 'disabled' };
     const w = Number(weights[key]) || 0;
     if (s.status !== 'ok' || w <= 0) continue;
     sum += w * s.value; wsum += w; used++;
   }
-  const active = SIGNALS.filter(({ key }) => signals[key].status !== 'disabled' && (Number(weights[key]) || 0) > 0).length;
+  const active = SIGNALS.filter(({ key }) => (signals[key]?.status || 'disabled') !== 'disabled' && (Number(weights[key]) || 0) > 0).length;
   return { score: wsum ? Math.round(100 * sum / wsum) : 0, used, active };
 }
 

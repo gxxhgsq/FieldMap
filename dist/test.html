@@ -5,7 +5,7 @@
 <h1>FieldMap scoring tests (synthetic data)</h1>
 <pre id="out">running…</pre>
 <script type="module">
-import { computeSignals, totalScore, focusShare, DEFAULT_WEIGHTS } from './js/scoring.js';
+import { computeSignals, totalScore, focusShare, weightShares, DEFAULT_WEIGHTS } from './js/scoring.js';
 import { parseTerms, buildQuery } from './js/query.js';
 import { nameMatches, orgMatches, matchProjects, nameParts } from './js/reporter.js';
 import { parseJsonLoose, normalizeConcepts, filterExplanation, normalizeHiring } from './js/ai.js';
@@ -65,6 +65,29 @@ test('zero weight removes a signal', () => {
   const s = { topic: { status: 'ok', value: 1 }, recent: { status: 'ok', value: 0 },
     collab: { status: 'disabled', value: 0 }, funding: { status: 'ok', value: 0 } };
   eq(totalScore(s, { ...DEFAULT_WEIGHTS, recent: 0, funding: 0 }).score, 100);
+});
+test('influence: h-index 50 gives 0.5, 134 is capped at 1', () => {
+  eq(computeSignals({ ...base, hIndex: 50 }, ctx).influence.value, 0.5);
+  eq(computeSignals({ ...base, hIndex: 134 }, ctx).influence.value, 1);
+});
+test('influence: off by default, so it does not change the score', () => {
+  const lo = totalScore(computeSignals({ ...base, hIndex: 0 }, ctx)).score;
+  eq(totalScore(computeSignals({ ...base, hIndex: 120 }, ctx)).score, lo);
+});
+test('influence: counts once its weight is raised', () => {
+  const w = { ...DEFAULT_WEIGHTS, influence: 4 };
+  const lo = totalScore(computeSignals({ ...base, hIndex: 0 }, ctx), w).score;
+  if (!(totalScore(computeSignals({ ...base, hIndex: 120 }, ctx), w).score > lo)) throw new Error('no effect');
+});
+test('weights are relative: shares sum to 1 without adding to 100', () => {
+  const sh = weightShares({ topic: 4, recent: 2, collab: 2, funding: 2, influence: 0 });
+  eq(sh.topic, 0.4); eq(sh.influence, 0);
+  eq(Object.values(weightShares({ topic: 7, recent: 3, collab: 1, funding: 0, influence: 5 })).reduce((a, b) => a + b), 1);
+});
+test('scaling all weights does not change the score', () => {
+  const s = computeSignals({ ...base, focus: { matched: 1, total: 17 } }, ctx);
+  const w2 = Object.fromEntries(Object.entries(DEFAULT_WEIGHTS).map(([k, v]) => [k, v * 2]));
+  eq(totalScore(s, w2).score, totalScore(s).score);
 });
 const P = (first, last) => ({ first_name: first, last_name: last });
 test('name: exact first + last matches', () => eq(+nameMatches(nameParts('Melody Yue Zeng'), P('MELODY', 'ZENG')), 1));

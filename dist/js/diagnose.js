@@ -1,8 +1,8 @@
 // "Why isn't this person listed?" Re-checks one researcher against the last search and
 // reports the first pipeline step that excluded them. Costs 2–6 OpenAlex requests.
-import { oa, shortId } from './openalex.js?v=20261210';
-import { groupExpr, buildQuery } from './query.js?v=20261210';
-import { SEARCH_BASE } from './search.js?v=20261210';
+import { oa, shortId } from './openalex.js?v=20261211';
+import { groupExpr, buildQuery } from './query.js?v=20261211';
+import { SEARCH_BASE } from './search.js?v=20261211';
 
 const AUTHOR_FIELDS = 'id,display_name,works_count,last_known_institutions,counts_by_year';
 

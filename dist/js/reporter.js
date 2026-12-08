@@ -1,7 +1,7 @@
 // NIH RePORTER lookup through the CORS relay, with local identity checks.
 // A project counts only if a listed PI matches the candidate's name AND the awardee
 // organization matches one of the candidate's US institutions seen in OpenAlex.
-import { REPORTER_PROXY } from './config.js?v=20261210';
+import { REPORTER_PROXY } from './config.js?v=20261211';
 
 const BATCH = 10;
 const PAGE = 500;

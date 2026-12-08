@@ -1,13 +1,14 @@
-import { t } from './i18n.js?v=20261210';
+import { t } from './i18n.js?v=20261211';
 // End-to-end search: OpenAlex works -> PI-like authors (last/corresponding, US) -> signals.
-import { oa, shortId, resolveUser } from './openalex.js?v=20261210';
-import { buildQuery, groupExpr, termExpr, queryLabel } from './query.js?v=20261210';
-import { computeSignals } from './scoring.js?v=20261210';
-import { nameParts } from './reporter.js?v=20261210';
+import { oa, shortId, resolveUser } from './openalex.js?v=20261211';
+import { buildQuery, groupExpr, termExpr, queryLabel } from './query.js?v=20261211';
+import { computeSignals } from './scoring.js?v=20261211';
+import { nameParts } from './reporter.js?v=20261211';
 
 const WORK_FIELDS = 'id,title,publication_year,authorships,relevance_score,awards,doi,ids,topics,corresponding_author_ids';
 const MAX_CANDIDATES = 30;
 const SHORTLIST = MAX_CANDIDATES + 15;
+const POOL_LOOKUP = 100; // authors whose matching papers are all fetched; OpenAlex's OR-ed ID limit
 
 function isUS(authorship) {
   return (authorship.institutions || []).some(i => i.country_code === 'US');
@@ -147,13 +148,30 @@ export async function search({ groups, exclude = [], userInput = '', apiKey = ''
   // Heavy search pages run one after another: parallel Boolean searches trip OpenAlex's burst limit.
   const [p1, user] = await Promise.all([oa('/works', { ...params, page: 1 }, opts), userP]);
   const p2 = p1.meta.count > 200 ? await oa('/works', { ...params, page: 2 }, opts).catch(() => ({ results: [] })) : { results: [] };
-  const works = [...p1.results, ...p2.results];
+  let works = [...p1.results, ...p2.results];
   if (!works.length) throw new Error(t('e.none') + await explainEmpty(groups, year, opts));
 
+  // The pages above hold only the most relevant 400 matches. Count matching papers per author
+  // over all matches, then fetch the matching papers of the 100 most prolific authors, so a
+  // person is not missed just because their papers fell outside the first 400.
+  if (p1.meta.count > works.length) {
+    onProgress(t('p.allAuthors', p1.meta.count));
+    try {
+      const g = await oa('/works', { filter: params.filter, group_by: 'authorships.author.id', per_page: POOL_LOOKUP }, opts);
+      const ids = g.group_by.map(x => shortId(x.key)).filter(Boolean).slice(0, POOL_LOOKUP);
+      const extraParams = { filter: `authorships.author.id:${ids.join('|')},${params.filter}`, per_page: 200, select: WORK_FIELDS };
+      const e1 = await oa('/works', { ...extraParams, page: 1 }, opts);
+      const e2 = e1.meta.count > 200 ? await oa('/works', { ...extraParams, page: 2 }, opts).catch(() => ({ results: [] })) : { results: [] };
+      const seen = new Set(works.map(w => w.id));
+      works = works.concat([...e1.results, ...e2.results].filter(w => !seen.has(w.id) && seen.add(w.id)));
+    } catch { /* fall back to the 400 most relevant */ }
+  }
+
   onProgress(t('p.authors', works.length));
+  // Rank by number of matching papers as last/corresponding author, then summed relevance.
   const pool = aggregateAuthors(works)
     .map(c => ({ ...c, relSum: c.works.reduce((s, w) => s + w.relevance, 0) }))
-    .sort((a, b) => b.relSum - a.relSum);
+    .sort((a, b) => b.works.length - a.works.length || b.relSum - a.relSum);
   let cands = pool.slice(0, SHORTLIST);
   const nonUS = new Map();
 
@@ -217,7 +235,8 @@ export async function search({ groups, exclude = [], userInput = '', apiKey = ''
   for (const c of cands) c.signals = computeSignals(c, ctx);
   // Kept for the "why isn't this person listed?" diagnosis.
   const trace = {
-    poolRank: new Map(pool.map((c, i) => [c.id, i + 1])), poolSize: pool.length, shortlist: SHORTLIST, nonUS,
+    poolRank: new Map(pool.map((c, i) => [c.id, i + 1])), poolSize: pool.length, nonUS,
+    shortlist: SHORTLIST,
     retrieved: new Set(works.map(w => shortId(w.id))),
   };
   return { cands, user, ctx, worksCount: works.length, totalHits: p1.meta?.count || works.length, query: q,

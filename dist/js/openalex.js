@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=20261210';
+import { t } from './i18n.js?v=20261211';
 // Thin OpenAlex client: CORS-enabled, no account required.
 // Without an API key, OpenAlex shares a small free daily budget per IP address.
 const BASE = 'https://api.openalex.org';

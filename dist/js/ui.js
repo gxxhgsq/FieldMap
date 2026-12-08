@@ -1,10 +1,10 @@
-import { search } from './search.js?v=20261210';
-import { SIGNALS, DEFAULT_WEIGHTS, rank, recentWorks, distinctAwards, computeSignals } from './scoring.js?v=20261210';
-import { lookupFunding } from './reporter.js?v=20261210';
-import { parseTerms, buildQuery } from './query.js?v=20261210';
-import { conceptsFromDescription, conceptsFromCV, expandConcepts, explain, checkHiring } from './ai.js?v=20261210';
-import { findProfiles, diagnose } from './diagnose.js?v=20261210';
-import { t, lang, setLang } from './i18n.js?v=20261210';
+import { search } from './search.js?v=20261211';
+import { SIGNALS, DEFAULT_WEIGHTS, weightShares, rank, recentWorks, distinctAwards, computeSignals } from './scoring.js?v=20261211';
+import { lookupFunding } from './reporter.js?v=20261211';
+import { parseTerms, buildQuery } from './query.js?v=20261211';
+import { conceptsFromDescription, conceptsFromCV, expandConcepts, explain, checkHiring } from './ai.js?v=20261211';
+import { findProfiles, diagnose } from './diagnose.js?v=20261211';
+import { t, lang, setLang } from './i18n.js?v=20261211';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -27,7 +27,7 @@ const sigLabel = key => t('sig.' + key);
 const roleLabel = r => t(r === 'last' ? 'role.last' : 'role.corr');
 const opts = () => ({ apiKey: $('#apiKey').value.trim() });
 
-let state = { result: null, weights: store.get('fm-weights', DEFAULT_WEIGHTS), detailFor: null, why: null };
+let state = { result: null, weights: { ...DEFAULT_WEIGHTS, ...store.get('fm-weights-v2', {}) }, detailFor: null, why: null };
 
 // ---------- language ----------
 function applyStatic() {
@@ -62,14 +62,21 @@ function switchLang(next) {
 }
 
 // ---------- weights ----------
+// Sliders set relative importance (0–10); the share of the score is shown next to each.
 function renderWeights() {
-  $('#weights').replaceChildren(...SIGNALS.map(({ key }) => {
-    const out = el('output', {}, state.weights[key] + '');
-    const input = el('input', { type: 'range', min: 0, max: 100, step: 5, value: state.weights[key],
+  const outs = {};
+  const showShares = () => {
+    const shares = weightShares(state.weights);
+    for (const { key } of SIGNALS) outs[key].textContent = state.weights[key] > 0 ? Math.round(shares[key] * 100) + '%' : t('w.off');
+  };
+  $('#weights').replaceChildren(el('p', { class: 'fine' }, t('w.hint')), ...SIGNALS.map(({ key }) => {
+    outs[key] = el('output');
+    const input = el('input', { type: 'range', min: 0, max: 10, step: 1, value: state.weights[key],
       'aria-label': t('weight', sigLabel(key)),
-      oninput: e => { state.weights[key] = +e.target.value; out.textContent = e.target.value; store.set('fm-weights', state.weights); renderResults(); } });
-    return el('label', { class: 'weight' }, el('span', {}, sigLabel(key)), input, out);
+      oninput: e => { state.weights[key] = +e.target.value; showShares(); store.set('fm-weights-v2', state.weights); renderResults(); } });
+    return el('label', { class: 'weight' }, el('span', {}, sigLabel(key)), input, outs[key]);
   }));
+  showShares();
 }
 
 // ---------- results ----------
@@ -87,7 +94,8 @@ function bars(c) {
   return el('div', { class: 'bars' }, SIGNALS.map(({ key }) => {
     const s = c.signals[key];
     const off = s.status !== 'ok';
-    return el('div', { class: 'bar' + (off ? ' off' : ''), title: s.detail },
+    const unweighted = !(state.weights[key] > 0);
+    return el('div', { class: 'bar' + (off ? ' off' : '') + (unweighted ? ' muted' : ''), title: s.detail + (unweighted ? ' · ' + t('w.off') : '') },
       el('span', {}, sigLabel(key)),
       el('i', {}, el('b', { style: `width:${off ? 0 : Math.round(s.value * 100)}%` })),
       el('em', {}, off ? ({ failed: t('bar.failed'), pending: t('bar.pending') }[s.status] || '—') : Math.round(s.value * 100)));
@@ -364,7 +372,7 @@ function renderWhy(w) {
       parts.push(el('p', { class: 'tip' }, t('why.tipZero')));
       break;
     case 'notPI': parts.push(el('p', {}, t('why.matched', d.matched, d.recentTotal)), el('p', {}, t('why.notPI')), ...positions()); break;
-    case 'notRetrieved': parts.push(el('p', {}, t('why.matched', d.matched, d.recentTotal)), el('p', {}, t('why.notRetrieved', r.totalHits, r.worksCount)), ...positions()); break;
+    case 'notRetrieved': parts.push(el('p', {}, t('why.matched', d.matched, d.recentTotal)), el('p', {}, t('why.notRetrieved', r.totalHits)), ...positions()); break;
     case 'belowCut': parts.push(el('p', {}, t('why.matched', d.matched, d.recentTotal)), el('p', {}, t('why.belowCut', d.rank, d.pool)), ...positions()); break;
     default: parts.push(el('p', {}, t('why.matched', d.matched, d.recentTotal)), el('p', {}, t('why.droppedLater')));
   }
@@ -453,7 +461,7 @@ async function runSearch(e) {
 $('#searchForm').addEventListener('submit', runSearch);
 $('#whyForm').addEventListener('submit', runWhy);
 $('#detail').addEventListener('click', e => { if (e.target.matches('#detail, .close')) $('#detail').close(); });
-$('#resetWeights').addEventListener('click', () => { state.weights = { ...DEFAULT_WEIGHTS }; store.set('fm-weights', state.weights); renderWeights(); renderResults(); });
+$('#resetWeights').addEventListener('click', () => { state.weights = { ...DEFAULT_WEIGHTS }; store.set('fm-weights-v2', state.weights); renderWeights(); renderResults(); });
 for (const b of document.querySelectorAll('[data-c1]')) b.addEventListener('click', () => { for (const k of ['c1', 'c2', 'c3', 'cx']) $('#' + k).value = b.dataset[k]; });
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => switchLang(b.dataset.lang));
 $('#aiDescribe').addEventListener('click', () => runAI(async () => {

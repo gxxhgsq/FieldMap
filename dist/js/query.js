@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=20261210';
+import { t } from './i18n.js?v=20261211';
 // Build an OpenAlex Boolean search from concept groups.
 // Synonyms inside a group are OR-ed, groups are AND-ed, exclusions are NOT-ed.
 // Multi-word terms become quoted phrases, so "immune development" no longer

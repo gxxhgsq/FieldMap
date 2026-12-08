@@ -19,22 +19,29 @@ Course final project, Introduction to AI Applications, December 2026.
 1. **Search by concepts.** The user enters up to three concept groups plus
    exclusions. Synonyms are OR-ed, concepts AND-ed and exclusions NOT-ed;
    multi-word terms match as exact phrases. FieldMap searches the titles and
-   abstracts of OpenAlex articles from the last 5 years with a US institution,
-   and analyses the 400 most relevant.
+   abstracts of OpenAlex articles from the last 5 years with a US institution.
+   It analyses the 400 most relevant matches, plus every match by the 100
+   authors with the most matching papers (counted over all matches with
+   OpenAlex `group_by`), so prolific people are not missed when their papers
+   fall outside the first 400.
 2. **Find lab heads.** It keeps last and corresponding authors with a US
    affiliation (a proxy for PI), and drops people whose latest affiliation is
-   outside the US.
-3. **Score four signals**, with adjustable weights:
+   outside the US. Candidates are ranked by the number of matching last- or
+   corresponding-author papers; the top 30 are scored.
+3. **Score five signals**, with adjustable weights:
 
-   | Signal | Weight | Definition |
+   | Signal | Default share | Definition |
    |---|---|---|
    | Topic | 40% | Half: log-normalised relevance of matching papers. Half: research focus = matching ÷ (all papers in the last 5 years + 3), full at 50% |
    | Recent activity | 20% | Matching last- or corresponding-author papers in the last 3 years, full at 5 |
    | Collaboration | 20% | 1 if the user co-authored with the person, else shared co-authors ÷ 3. Needs the user's ORCID |
    | Funding | 20% | Active NIH RePORTER projects listing the person as PI, where the name and the awardee organisation both match (1 → 0.7, 2 → 0.9, 3+ → 1) |
+   | Influence | 0% (off) | OpenAlex h-index ÷ 100, capped at 1. Only reorders the 30 candidates; never adds anyone |
 
-   Signals that are off, or whose lookup failed, are excluded and the weights
-   renormalised, so each person gets one score.
+   Weights are relative importance from 0 (off) to 10 (defaults 4/2/2/2/0);
+   each signal's share is its weight divided by the sum, so they need not add
+   up to 100. Signals that are off, or whose lookup failed, are excluded and
+   the weights renormalised, so each person gets one score.
 4. **Explain and diagnose.**
    - An evidence dialog lists papers, NIH projects, acknowledged grants and
      collaboration paths.

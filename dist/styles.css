@@ -88,8 +88,10 @@ summary { cursor: pointer; color: var(--accent); font-size: 13.5px; }
 details[open] summary { margin-bottom: 12px; }
 details label { margin-top: 16px; }
 .weights { display: grid; gap: 6px; margin: 4px 0 10px; max-width: 520px; }
-.weight { display: grid; grid-template-columns: 130px 1fr 34px; align-items: center; gap: 12px; margin: 0; font-size: 13.5px; }
+.weight { display: grid; grid-template-columns: 130px 1fr 42px; align-items: center; gap: 12px; margin: 0; font-size: 13.5px; }
 .weight output { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.weights > .fine { margin: 0 0 4px; }
+.bar.muted { opacity: .45; }
 input[type=range] { accent-color: var(--accent); }
 .status { margin: 20px 0 0; padding: 9px 12px; border-left: 2px solid var(--rule-strong); background: var(--paper); color: var(--muted); font-size: 13.5px; }
 .status.busy { color: var(--accent); border-color: var(--accent); }

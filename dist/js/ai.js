@@ -1,9 +1,9 @@
-import { t, lang } from './i18n.js?v=20261210';
+import { t, lang } from './i18n.js?v=20261211';
 // Claude features via the FieldMap Worker. The model only proposes search concepts and
 // wording; retrieval, scoring and verification stay deterministic. Every model output is
 // validated here before it reaches the page.
-import { proxyUrl } from './reporter.js?v=20261210';
-import { parseTerms } from './query.js?v=20261210';
+import { proxyUrl } from './reporter.js?v=20261211';
+import { parseTerms } from './query.js?v=20261211';
 
 
 async function callAIData(path, payload) {
